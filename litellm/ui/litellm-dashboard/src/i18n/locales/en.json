@@ -5474,6 +5474,9 @@
     }
   },
   "aiSubscriptions": {
+    "gatewayUnavailable": "Subscription gateway unavailable",
+    "gatewayUnavailableDescription": "The DeerFlow subscription gateway is not available at this dashboard address. LiteLLM subscription costs are available on the Usage page.",
+    "viewSubscriptionCosts": "View subscription costs",
     "account": "ChatGPT account",
     "connected": "Connected",
     "offline": "Not connected",

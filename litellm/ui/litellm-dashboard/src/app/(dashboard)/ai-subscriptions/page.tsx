@@ -1,6 +1,6 @@
 "use client";
 
-import { createApiClient } from "@/lib/http/client";
+import { ApiError, createApiClient } from "@/lib/http/client";
 import { uiHref } from "@/utils/uiHref";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -121,13 +121,29 @@ function useSubscriptions({ token, user }: Props) {
   const error = [account.error?.message, account.data?.error, overview.error?.message, quota.error?.message].find(
     Boolean,
   );
-  return { days, usagePage, setFilters, account, profile, login, quota, overview, action, refresh, error };
+  const accountRouteMissing = account.error instanceof ApiError && account.error.status === 404;
+  const overviewRouteMissing = overview.error instanceof ApiError && overview.error.status === 404;
+  const gatewayUnavailable = accountRouteMissing && overviewRouteMissing;
+  return {
+    days,
+    usagePage,
+    setFilters,
+    account,
+    profile,
+    login,
+    quota,
+    overview,
+    action,
+    refresh,
+    error,
+    gatewayUnavailable,
+  };
 }
 type State = ReturnType<typeof useSubscriptions>;
 
 function Subscriptions(props: Props) {
   const state = useSubscriptions(props);
-  const { error, refresh } = state;
+  const { error, gatewayUnavailable, refresh } = state;
   const { t } = useTranslation();
   return (
     <PageContent>
@@ -138,31 +154,50 @@ function Subscriptions(props: Props) {
         </PageHeaderTitle>
         <PageHeaderDescription>{t("shell.pageDescriptions.aiSubscriptions")}</PageHeaderDescription>
       </PageHeader>
-      {error && (
-        <div className="flex items-center gap-3 text-destructive" role="alert">
-          {error}
-          <Button variant="outline" onClick={refresh}>
-            {t("aiSubscriptions.retry")}
-          </Button>
-        </div>
+      {gatewayUnavailable ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("aiSubscriptions.gatewayUnavailable")}</CardTitle>
+            <CardDescription>{t("aiSubscriptions.gatewayUnavailableDescription")}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-center gap-3">
+            <a href={uiHref("usage")} className="text-primary underline">
+              {t("aiSubscriptions.viewSubscriptionCosts")}
+            </a>
+            <Button variant="outline" onClick={refresh}>
+              {t("aiSubscriptions.retry")}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          {error && (
+            <div className="flex items-center gap-3 text-destructive" role="alert">
+              {error}
+              <Button variant="outline" onClick={refresh}>
+                {t("aiSubscriptions.retry")}
+              </Button>
+            </div>
+          )}
+          <div className="grid gap-5 xl:grid-cols-2">
+            <AccountCard
+              account={state.account}
+              profile={state.profile}
+              login={state.login}
+              quota={state.quota}
+              action={state.action}
+            />
+            <GatewayCard token={props.token} overview={state.overview} />
+          </div>
+          <UsageCard
+            days={state.days}
+            usagePage={state.usagePage}
+            setFilters={state.setFilters}
+            overview={state.overview}
+            refresh={refresh}
+          />
+        </>
       )}
-      <div className="grid gap-5 xl:grid-cols-2">
-        <AccountCard
-          account={state.account}
-          profile={state.profile}
-          login={state.login}
-          quota={state.quota}
-          action={state.action}
-        />
-        <GatewayCard token={props.token} overview={state.overview} />
-      </div>
-      <UsageCard
-        days={state.days}
-        usagePage={state.usagePage}
-        setFilters={state.setFilters}
-        overview={state.overview}
-        refresh={refresh}
-      />
     </PageContent>
   );
 }

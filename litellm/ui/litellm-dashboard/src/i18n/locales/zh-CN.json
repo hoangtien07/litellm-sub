@@ -5442,6 +5442,9 @@
     }
   },
   "aiSubscriptions": {
+    "gatewayUnavailable": "订阅网关不可用",
+    "gatewayUnavailableDescription": "当前控制台地址无法访问 DeerFlow 订阅网关。您可以在用量页面查看 LiteLLM 订阅费用。",
+    "viewSubscriptionCosts": "查看订阅费用",
     "account": "ChatGPT 账号",
     "connected": "已连接",
     "offline": "未连接",
