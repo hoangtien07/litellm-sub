@@ -2597,6 +2597,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/chatgpt/subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chatgpt Subscription Status
+         * @description Read the default ChatGPT account and active device sign-in on this proxy.
+         */
+        get: operations["chatgpt_subscription_status_chatgpt_subscription_get"];
+        put?: never;
+        /**
+         * Chatgpt Subscription Action
+         * @description Start, poll, or cancel device sign-in, or remove the proxy's saved ChatGPT credentials.
+         */
+        post: operations["chatgpt_subscription_action_chatgpt_subscription_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chatgpt/subscription/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chatgpt Subscription Usage
+         * @description Read the connected ChatGPT account's plan and current subscription limits.
+         */
+        get: operations["chatgpt_subscription_usage_chatgpt_subscription_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/claude-code/marketplace.json": {
         parameters: {
             query?: never;
@@ -33990,7 +34034,7 @@ export interface components {
             use_google_kms?: boolean | null;
             /**
              * Use Spend Logs Ledger
-             * @description Apply request accounting from stored SpendLogs deliveries. Unset, only the Rust gateway and customer usage requests do, and every other request uses the in-memory and Redis spend queues. Set to true to use deliveries for every request, or to false for none.
+             * @description Apply request accounting from stored SpendLogs deliveries for every request. Unset or false, only the Rust gateway and customer usage requests do, and every other request uses the in-memory and Redis spend queues.
              */
             use_spend_logs_ledger?: boolean | null;
             /**
@@ -34143,6 +34187,14 @@ export interface components {
         "ConfigurableClientsideParamsCustomAuth-Output": {
             /** Api Base */
             api_base: string;
+        };
+        /** Connect */
+        Connect: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "connect";
         };
         /** ContainerAuto */
         ContainerAuto: {
@@ -35742,6 +35794,14 @@ export interface components {
             api_key: string;
             /** Tag */
             tag: string;
+        };
+        /** Disconnect */
+        Disconnect: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "disconnect";
         };
         /** DiscoverAgentRequest */
         DiscoverAgentRequest: {
@@ -46590,6 +46650,16 @@ export interface components {
              */
             version_status: string;
         };
+        /** PollOrCancel */
+        PollOrCancel: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "cancel" | "poll";
+            /** Attempt Id */
+            attempt_id: string;
+        };
         /** PriceTier */
         PriceTier: {
             /** Costs */
@@ -52144,6 +52214,36 @@ export interface components {
             /** Fixed Cost */
             fixed_cost: number | null;
         };
+        /** SubscriptionLogin */
+        SubscriptionLogin: {
+            /** Attempt Id */
+            attempt_id: string;
+            /** Code */
+            code: string;
+            /** Expires At */
+            expires_at: number;
+            /** Interval */
+            interval: number;
+            /** Verification Url */
+            verification_url: string;
+        };
+        /** SubscriptionStatus */
+        SubscriptionStatus: {
+            /** Connected */
+            connected: boolean;
+            /** Email */
+            email?: string | null;
+            /** Expires At */
+            expires_at?: number | null;
+            login?: components["schemas"]["SubscriptionLogin"] | null;
+        };
+        /** SubscriptionUsage */
+        SubscriptionUsage: {
+            /** Plan */
+            plan: string | null;
+            /** Windows */
+            windows: components["schemas"]["SubscriptionWindow"][];
+        };
         /** SubscriptionUsageResponse */
         SubscriptionUsageResponse: {
             /** Accounts */
@@ -52160,6 +52260,15 @@ export interface components {
             start_date: string;
             /** Subscription Providers */
             subscription_providers: string[];
+        };
+        /** SubscriptionWindow */
+        SubscriptionWindow: {
+            /** Limit Window Seconds */
+            limit_window_seconds: number;
+            /** Reset At */
+            reset_at?: number | null;
+            /** Used Percent */
+            used_percent: number;
         };
         /**
          * SuccessfulKeyUpdate
@@ -61897,6 +62006,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    chatgpt_subscription_status_chatgpt_subscription_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionStatus"];
+                };
+            };
+        };
+    };
+    chatgpt_subscription_action_chatgpt_subscription_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Connect"] | components["schemas"]["PollOrCancel"] | components["schemas"]["Disconnect"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    chatgpt_subscription_usage_chatgpt_subscription_usage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionUsage"];
                 };
             };
         };

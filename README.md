@@ -667,6 +667,21 @@ The Terraform modules live at [`litellm/deploy/terraform/litellm/aws/`](./litell
 1. Navigate to `litellm/ui/litellm-dashboard` (dependencies were already installed w/ `make bootstrap`)
 2. Start dashboard: `npm run dev`
 
+### ChatGPT subscriptions
+
+Sign in as a proxy admin, open **AI Subscriptions** under **Settings**, and enter the device code on OpenAI. Enable device-code sign-in in your ChatGPT account or workspace settings if prompted. The dashboard shows the connected account and its provider limits. Disconnecting removes the proxy's saved credentials.
+
+Deploy a `chatgpt/...` model to use the connected account. For example:
+
+```yaml
+model_list:
+  - model_name: chatgpt-sol
+    litellm_params:
+      model: chatgpt/gpt-6.2-sol
+```
+
+The dashboard manages the default account in `~/.config/litellm/chatgpt/auth.json`. Set `CHATGPT_TOKEN_DIR` or `CHATGPT_AUTH_FILE` to change the location. Use a persistent, writable directory shared by the proxy workers. Deployments with an explicit API key or `chatgpt_auth_file` keep using their own credentials.
+
 ### Verify Docker Image Signatures
 
 All LiteLLM Docker images published to GHCR are signed with [cosign](https://docs.sigstore.dev/cosign/overview/). Releases published since November 15, 2026 use keyless signing tied to our release workflow:

@@ -734,6 +734,8 @@ class LiteLLMRoutes(enum.Enum):
             "/subscription_accounts/new",
             "/subscription_accounts/update",
             "/subscription_accounts/delete",
+            "/chatgpt/subscription",
+            "/chatgpt/subscription/usage",
             # model
             "/model/new",
             "/model/update",
